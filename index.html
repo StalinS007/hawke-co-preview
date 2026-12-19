@@ -6,6 +6,7 @@
 <title>Hawke & Co Physiotherapy preview</title>
 <meta name="claude:search" content="A one-page website preview for Hawke & Co Physiotherapy in Cowandilla, Adelaide. Visitors tap an area on a body diagram to see which physiotherapist has a special interest in it, read about the clinic's approach and clinicians, and continue to online booking. Light blue and white layout with bold black uppercase headings and red, yellow, blue and navy accents taken from the puzzle logo.">
 <meta name="robots" content="noindex, nofollow">
+<script>try { history.scrollRestoration = 'manual'; } catch (e) {}</script>
 <link rel="icon" href="img/favicon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -628,6 +629,23 @@ if (calmMotion) { video.removeAttribute('autoplay'); video.pause(); } else {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tryPlay(); });
 }
 syncPause();
+
+// Always open at the top: browsers otherwise reopen a page where it was last scrolled to.
+// Section links scroll without adding #section to the address, so a copied link also opens at the top.
+try { if (location.hash) history.replaceState(null, '', location.pathname + location.search); } catch (e) {}
+const toTop = () => scrollTo({ top: 0, left: 0, behavior: 'instant' });
+toTop();
+addEventListener('pageshow', toTop);
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  const id = a.getAttribute('href').slice(1);
+  if (!id) return;
+  a.addEventListener('click', e => {
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    target.scrollIntoView({ behavior: calmMotion ? 'auto' : 'smooth' });
+  });
+});
 
 // Finish: header shadow, moving values strip, scroll reveals and count-up numbers.
 document.documentElement.classList.add('js');
