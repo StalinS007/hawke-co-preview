@@ -93,20 +93,20 @@ h2.display { font-size: clamp(34px, 4.6vw, 62px); }
 .nav a:hover { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 2px; }
 .head__phone { font-weight: 600; font-size: 15.5px; text-decoration: none; white-space: nowrap; }
 
-/* Hero */
-.hero { background: linear-gradient(180deg, var(--sky) 0%, var(--sky-soft) 70%, var(--paper) 100%); padding: clamp(40px, 6vw, 84px) 0 clamp(48px, 6vw, 88px); }
-.hero__grid { display: grid; grid-template-columns: 1.25fr .75fr; gap: clamp(28px, 5vw, 72px); align-items: center; }
-.hero__copy { display: grid; gap: 26px; justify-items: start; }
-.rating { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; font-weight: 500; text-decoration: none; }
+/* Hero: his own training video behind the headline, tinted with the logo's navy. */
+.hero { position: relative; isolation: isolate; overflow: hidden; background: var(--navy); color: #fff; padding: clamp(72px, 10vw, 148px) 0 clamp(80px, 10vw, 148px); }
+.hero__video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(13,22,56,.88) 0%, rgba(13,22,56,.66) 48%, rgba(13,22,56,.28) 100%); }
+.hero__copy { display: grid; gap: 26px; justify-items: start; max-width: 780px; }
+.rating { display: inline-flex; align-items: center; gap: 10px; padding: 8px 14px; background: #fff; color: var(--ink); border: 1px solid var(--line); border-radius: 999px; font-size: 15px; font-weight: 500; text-decoration: none; }
 .rating b { font-weight: 700; }
 .stars { color: var(--yellow); letter-spacing: 1px; }
 .hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
-.hero__photo { position: relative; }
-.hero__photo::before { content: ""; position: absolute; inset: 9% -5% -5% 12%; background: var(--blue); border-radius: var(--radius); }
-.hero__photo img { position: relative; width: 100%; aspect-ratio: 1 / 1.08; object-fit: cover; object-position: 50% 18%; border-radius: var(--radius); }
-.hero__tag { position: absolute; left: -18px; bottom: 28px; background: #fff; border-radius: 10px; padding: 12px 16px; box-shadow: 0 10px 30px rgba(19,33,79,.16); line-height: 1.3; }
-.hero__tag b { display: block; font-size: 16px; }
-.hero__tag span { font-size: 14px; color: var(--muted); }
+.hero .btn { background: #fff; color: var(--ink); border-color: #fff; }
+.hero .btn--line { background: transparent; color: #fff; }
+.hero .btn--line:hover { background: #fff; color: var(--ink); }
+.hero__pause { position: absolute; right: 20px; bottom: 20px; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.55); background: rgba(13,22,56,.5); color: #fff; font-size: 13.5px; font-weight: 500; }
+.hero__pause:hover { background: rgba(13,22,56,.8); }
 
 /* Numbers */
 .stats { border-bottom: 1px solid var(--line); }
@@ -214,11 +214,60 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
 .book__fine { font-size: 14.5px; color: var(--muted); text-align: center; }
 .book__fine a { font-weight: 600; color: var(--ink); }
 
+
+/* Motion and finish */
+@keyframes rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@keyframes drift { from { transform: scale(1.09); } to { transform: scale(1); } }
+@keyframes draw { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes slide { to { transform: translateX(-50%); } }
+@keyframes pulse { from { transform: scale(.55); opacity: .9; } to { transform: scale(1.3); opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: translateY(18px) scale(.97); } to { opacity: 1; transform: none; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+.hero__video { animation: drift 18s ease-out both; }
+.hero__copy > * { animation: rise .9s cubic-bezier(.2,.7,.2,1) both; }
+.hero__copy > :nth-child(1) { animation-delay: .10s; }
+.hero__copy > :nth-child(2) { animation-delay: .24s; }
+.hero__copy > :nth-child(3) { animation-delay: .40s; }
+.hero__copy > :nth-child(4) { animation-delay: .54s; }
+.ribbon--draw { transform-origin: left; animation: draw 1.3s .5s cubic-bezier(.2,.7,.2,1) both; }
+.head { transition: box-shadow .3s ease; }
+.head.is-stuck { box-shadow: 0 10px 34px rgba(19,33,79,.10); }
+
+.btn[data-book]::after { content: "\2192"; transition: translate .2s ease; }
+.btn[data-book]:hover::after { translate: 4px 0; }
+
+.js .reveal { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), transform .8s cubic-bezier(.2,.7,.2,1) var(--d, 0s), translate .3s ease, box-shadow .3s ease; }
+.js .reveal.is-in { opacity: 1; transform: none; }
+
+.card, .tile { transition: translate .3s ease, box-shadow .3s ease; }
+.card:hover { translate: 0 -6px; box-shadow: 0 26px 54px rgba(19,33,79,.16); }
+.card__img { overflow: hidden; }
+.card__img img { transition: scale .7s cubic-bezier(.2,.7,.2,1); }
+.card:hover .card__img img { scale: 1.05; }
+.tile:hover { translate: 0 -4px; box-shadow: 0 20px 40px rgba(19,33,79,.18); }
+.tile i { transition: rotate .35s ease, scale .35s ease; }
+.tile:hover i { rotate: -6deg; scale: 1.08; }
+.find img { box-shadow: 0 30px 60px rgba(19,33,79,.18); }
+
+.dot[aria-pressed="true"]::after { animation: pulse 1.8s ease-out infinite; opacity: 1; }
+.panel > * { animation: rise .45s cubic-bezier(.2,.7,.2,1) both; }
+.panel > :nth-child(2) { animation-delay: .05s; }
+.panel > :nth-child(3) { animation-delay: .10s; }
+.panel > :nth-child(4) { animation-delay: .15s; }
+dialog.book[open] { animation: pop .35s cubic-bezier(.2,.8,.2,1); }
+dialog.book[open]::backdrop { animation: fade .3s ease; }
+
+/* His five values, moving, as on his current site */
+.values { background: var(--ink); color: #fff; overflow: hidden; padding: 18px 0; }
+.values__track { display: flex; width: max-content; animation: slide 48s linear infinite; }
+.values__set { display: flex; flex: none; }
+.values__set span { display: inline-flex; align-items: center; gap: 34px; padding-right: 34px; font-weight: 700; font-size: 21px; letter-spacing: -0.01em; text-transform: uppercase; white-space: nowrap; }
+.values__set span::after { content: ""; width: 12px; height: 12px; border-radius: 3px; background: var(--c); }
+
 @media (max-width: 980px) {
   .nav, .head__phone { display: none; }
-  .hero__grid, .approach, .find { grid-template-columns: 1fr; }
-  .hero__photo { max-width: 440px; margin-right: 5%; }
-  .hero__tag { left: 12px; }
+  .approach, .find { grid-template-columns: 1fr; }
   .team { grid-template-columns: 1fr; max-width: 460px; }
   .map { grid-template-columns: 1fr; }
   .figure { max-width: 220px; }
@@ -229,6 +278,8 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
   .brand img { width: 40px; }
   .brand span { font-size: 15px; }
   .head .btn { display: none; }
+  .hero::after { background: rgba(13,22,56,.72); }
+  .hero__pause { right: 14px; bottom: 14px; }
   .stats__in { grid-template-columns: 1fr; }
   .stat { border-left: 0; border-top: 1px solid var(--line); padding: 20px 0; }
   .stat:first-child { border-top: 0; }
@@ -241,7 +292,11 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  * { transition: none !important; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  .js .reveal { opacity: 1; transform: none; }
+  .values__track { width: auto; flex-wrap: wrap; justify-content: center; }
+  .values__set + .values__set { display: none; }
+  .values__set { flex-wrap: wrap; justify-content: center; }
 }
 </style>
 </head>
@@ -269,7 +324,10 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
 <main id="top">
 
   <section class="hero">
-    <div class="wrap hero__grid">
+    <video class="hero__video" id="heroVideo" autoplay muted loop playsinline preload="metadata" poster="media/hero-poster.jpg" aria-hidden="true" tabindex="-1">
+      <source src="media/hero.mp4" type="video/mp4">
+    </video>
+    <div class="wrap">
       <div class="hero__copy">
         <a class="rating" href="https://www.google.com/maps/search/?api=1&amp;query=Hawke+%26+Co+Physiotherapy+Cowandilla" target="_blank" rel="noopener">
           <b>5.0</b><span class="stars" aria-hidden="true">★★★★★</span><span>59 Google reviews</span>
@@ -281,31 +339,45 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
           <a class="btn btn--line" href="tel:0425070322">Call 0425 070 322</a>
         </div>
       </div>
-      <div class="hero__photo">
-        <img src="img/anthony.jpg" alt="Anthony Hawke, founder of Hawke &amp; Co Physiotherapy" width="800" height="1200">
-        <div class="hero__tag"><b>Anthony Hawke</b><span>Sports Physiotherapist, Founder</span></div>
-      </div>
     </div>
+    <button class="hero__pause" id="heroPause" aria-pressed="false">Pause video</button>
   </section>
 
-  <div class="ribbon" aria-hidden="true"></div>
+  <div class="ribbon ribbon--draw" aria-hidden="true"></div>
+
+  <div class="values" role="img" aria-label="Our five values: Trust, Reciprocity, Effectiveness, Humility, Clarity">
+    <div class="values__track" id="valuesTrack" aria-hidden="true">
+      <div class="values__set">
+        <span style="--c:var(--yellow)">Trust</span>
+        <span style="--c:var(--red)">Reciprocity</span>
+        <span style="--c:var(--blue)">Effectiveness</span>
+        <span style="--c:var(--yellow)">Humility</span>
+        <span style="--c:var(--red)">Clarity</span>
+        <span style="--c:var(--blue)">Trust</span>
+        <span style="--c:var(--yellow)">Reciprocity</span>
+        <span style="--c:var(--red)">Effectiveness</span>
+        <span style="--c:var(--blue)">Humility</span>
+        <span style="--c:var(--yellow)">Clarity</span>
+      </div>
+    </div>
+  </div>
 
   <section class="stats" aria-label="Hawke &amp; Co in numbers">
     <div class="wrap stats__in">
-      <div class="stat"><b>6000+</b><span>people helped through our services</span></div>
-      <div class="stat"><b>10+</b><span>years of experience in our team</span></div>
-      <div class="stat"><b>5.0</b><span>on Google, from 59 reviews</span></div>
+      <div class="stat reveal"><b data-count="6000" data-suffix="+">6000+</b><span>people helped through our services</span></div>
+      <div class="stat reveal" style="--d:.1s"><b data-count="10" data-suffix="+">10+</b><span>years of experience in our team</span></div>
+      <div class="stat reveal" style="--d:.2s"><b data-count="5" data-decimals="1">5.0</b><span>on Google, from 59 reviews</span></div>
     </div>
   </section>
 
   <section class="sec" id="where">
     <div class="wrap">
-      <header class="sec__head">
+      <header class="sec__head reveal">
         <h2 class="display">Where does it hurt?</h2>
         <p class="lead muted">Pick an area to see who at Hawke &amp; Co has a special interest in it.</p>
       </header>
-      <div class="chips" id="chips" role="group" aria-label="Areas"></div>
-      <div class="map">
+      <div class="chips reveal" id="chips" role="group" aria-label="Areas"></div>
+      <div class="map reveal" style="--d:.1s">
         <div class="figure" id="figure">
           <svg viewBox="0 0 240 520" aria-hidden="true">
             <g fill="none" stroke="#cfe2f4" stroke-linecap="round" stroke-linejoin="round">
@@ -326,29 +398,29 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
 
   <section class="sec sec--sky" id="approach">
     <div class="wrap approach">
-      <div class="approach__copy">
+      <div class="approach__copy reveal">
         <h2 class="display">A discussion, not a prescription.</h2>
         <p class="lead">We believe physiotherapy is a dialogue not a prescription. We strive to reach mutual understanding of your needs and wants through our lens of expertise to ensure you can go about your life your way.</p>
         <button class="btn" data-book>Book an Appointment</button>
       </div>
       <div class="tiles">
-        <article class="tile tile--red"><i aria-hidden="true"></i><h3>Education</h3><p>When you understand why you’re in pain and how treatment works, you’re actively involved in your recovery.</p></article>
-        <article class="tile tile--yellow"><i aria-hidden="true"></i><h3>Collaboration</h3><p>Your goals, our mission. We’re in this together.</p></article>
-        <article class="tile tile--blue"><i aria-hidden="true"></i><h3>Active Therapy</h3><p>Exercise and strength based rehab, tailored to individual needs.</p></article>
-        <article class="tile tile--navy"><i aria-hidden="true"></i><h3>Manual Therapy</h3><p>Hands-on treatment, tailored to individual needs.</p></article>
+        <article class="tile tile--red reveal" style="--d:0.00s"><i aria-hidden="true"></i><h3>Education</h3><p>When you understand why you’re in pain and how treatment works, you’re actively involved in your recovery.</p></article>
+        <article class="tile tile--yellow reveal" style="--d:0.08s"><i aria-hidden="true"></i><h3>Collaboration</h3><p>Your goals, our mission. We’re in this together.</p></article>
+        <article class="tile tile--blue reveal" style="--d:0.16s"><i aria-hidden="true"></i><h3>Active Therapy</h3><p>Exercise and strength based rehab, tailored to individual needs.</p></article>
+        <article class="tile tile--navy reveal" style="--d:0.24s"><i aria-hidden="true"></i><h3>Manual Therapy</h3><p>Hands-on treatment, tailored to individual needs.</p></article>
       </div>
     </div>
   </section>
 
   <section class="sec" id="clinicians">
     <div class="wrap">
-      <header class="sec__head">
+      <header class="sec__head reveal">
         <h2 class="display">Our clinicians</h2>
       </header>
       <div class="team">
-        <article class="card">
+        <article class="card reveal" style="--d:0.0s">
           <div class="card__bar" style="background:var(--red)"></div>
-          <img src="img/anthony.jpg" alt="Anthony Hawke" width="800" height="1200" style="object-position:50% 16%" loading="lazy">
+          <div class="card__img"><img src="img/anthony.jpg" alt="Anthony Hawke" width="800" height="1200" style="object-position:50% 16%" loading="lazy"></div>
           <div class="card__body">
             <h3>Anthony Hawke</h3>
             <div class="card__role">Sports Physiotherapist, Founder</div>
@@ -356,9 +428,9 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
             <button class="btn btn--line btn--sm" data-book="anthony">Book with Anthony</button>
           </div>
         </article>
-        <article class="card">
+        <article class="card reveal" style="--d:0.1s">
           <div class="card__bar" style="background:var(--yellow)"></div>
-          <img src="img/james.jpg" alt="James Murphy" width="800" height="663" style="object-position:52% 30%" loading="lazy">
+          <div class="card__img"><img src="img/james.jpg" alt="James Murphy" width="800" height="663" style="object-position:52% 30%" loading="lazy"></div>
           <div class="card__body">
             <h3>James Murphy</h3>
             <div class="card__role">Physiotherapist</div>
@@ -366,9 +438,9 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
             <button class="btn btn--line btn--sm" data-book="james">Book with James</button>
           </div>
         </article>
-        <article class="card">
+        <article class="card reveal" style="--d:0.2s">
           <div class="card__bar" style="background:var(--blue)"></div>
-          <img src="img/michelle.jpg" alt="Michelle Lieu" width="800" height="669" style="object-position:38% 30%" loading="lazy">
+          <div class="card__img"><img src="img/michelle.jpg" alt="Michelle Lieu" width="800" height="669" style="object-position:38% 30%" loading="lazy"></div>
           <div class="card__body">
             <h3>Michelle Lieu</h3>
             <div class="card__role">Physiotherapist</div>
@@ -382,8 +454,8 @@ dialog.book::backdrop { background: rgba(19,33,79,.55); backdrop-filter: blur(3p
 
   <section class="sec sec--sky" id="find">
     <div class="wrap find">
-      <img src="img/clinic.jpg" alt="The entrance to Hawke &amp; Co Physiotherapy" width="1080" height="720" loading="lazy">
-      <div class="find__copy">
+      <img class="reveal" src="img/clinic.jpg" alt="The entrance to Hawke &amp; Co Physiotherapy" width="1080" height="720" loading="lazy">
+      <div class="find__copy reveal" style="--d:.1s">
         <h2 class="display">Find us</h2>
         <dl class="details">
           <div><dt>Address</dt><dd>Shop 3, 188 Sir Donald Bradman Drive, Cowandilla, 5033</dd></div>
@@ -530,6 +602,46 @@ document.addEventListener('click', e => {
   if (opt) { state.physio = opt.dataset.physio || null; drawOptions(); return; }
   if (e.target.closest('#bookClose') || e.target === $('book')) $('book').close();
 });
+
+// Background video: pause button, and no autoplay for people who ask for reduced motion.
+const video = $('heroVideo'), pauseBtn = $('heroPause');
+function setPaused(paused) {
+  if (paused) video.pause(); else video.play().catch(() => {});
+  pauseBtn.textContent = paused ? 'Play video' : 'Pause video';
+  pauseBtn.setAttribute('aria-pressed', String(paused));
+}
+pauseBtn.addEventListener('click', () => setPaused(!video.paused));
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) { video.removeAttribute('autoplay'); setPaused(true); }
+
+// Finish: header shadow, moving values strip, scroll reveals and count-up numbers.
+document.documentElement.classList.add('js');
+addEventListener('scroll', () => document.querySelector('.head').classList.toggle('is-stuck', scrollY > 12), { passive: true });
+
+const track = $('valuesTrack');
+track.appendChild(track.firstElementChild.cloneNode(true));
+
+function countUp(el) {
+  const end = +el.dataset.count, dec = +(el.dataset.decimals || 0), suffix = el.dataset.suffix || '';
+  const t0 = performance.now(), dur = 1400;
+  (function tick(t) {
+    const k = Math.min(1, (t - t0) / dur), eased = 1 - Math.pow(1 - k, 3);
+    el.textContent = (end * eased).toFixed(dec) + suffix;
+    if (k < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const reveals = document.querySelectorAll('.reveal');
+if ('IntersectionObserver' in window && !calm) {
+  const io = new IntersectionObserver(entries => entries.forEach(en => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add('is-in');
+    en.target.querySelectorAll('[data-count]').forEach(countUp);
+    io.unobserve(en.target);
+  }), { threshold: 0.15 });
+  reveals.forEach(el => io.observe(el));
+} else {
+  reveals.forEach(el => el.classList.add('is-in'));
+}
 
 drawAreas();
 selectArea(state.area);
